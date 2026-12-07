@@ -1,0 +1,1241 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ターゲット1900 単語テスト自動生成アプリ</title>
+    <style>
+        :root {
+            --primary-color: #4f46e5;
+            --primary-hover: #4338ca;
+            --secondary-color: #475569;
+            --accent-color: #d97706;
+            --success-color: #16a34a;
+            --danger-color: #dc2626;
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --border-color: #e2e8f0;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --badge-bg: #e0e7ff;
+            --badge-text: #3730a3;
+            --part1-color: #2563eb;
+            --part2-color: #059669;
+            --part3-color: #d97706;
+            --all-color: #4f46e5;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            padding: 24px 16px;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 840px;
+            background: var(--card-bg);
+            border-radius: 16px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.01);
+            padding: 32px;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        header {
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 16px;
+        }
+
+        h1 {
+            font-size: 1.6rem;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .subtitle {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-top: 6px;
+            line-height: 1.4;
+        }
+
+        .card {
+            background: #ffffff;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .section-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 14px;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Part Selection Tabs */
+        .part-tab-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+
+        .part-tab {
+            padding: 12px 10px;
+            border: 2px solid var(--border-color);
+            border-radius: 10px;
+            background: #ffffff;
+            color: var(--text-muted);
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            text-align: center;
+        }
+
+        .part-tab:hover {
+            border-color: #cbd5e1;
+        }
+
+        .part-tab.active-all {
+            border-color: var(--all-color);
+            color: var(--all-color);
+            background: #e0e7ff;
+        }
+
+        .part-tab.active-p1 {
+            border-color: var(--part1-color);
+            color: var(--part1-color);
+            background: #eff6ff;
+        }
+
+        .part-tab.active-p2 {
+            border-color: var(--part2-color);
+            color: var(--part2-color);
+            background: #ecfdf5;
+        }
+
+        .part-tab.active-p3 {
+            border-color: var(--part3-color);
+            color: var(--part3-color);
+            background: #fffbebfb;
+        }
+
+        .part-sub {
+            font-size: 0.75rem;
+            font-weight: 500;
+            opacity: 0.85;
+        }
+
+        .preset-btns {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+        }
+
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 0.8rem;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-color);
+            cursor: pointer;
+            font-weight: 600;
+            color: var(--secondary-color);
+            transition: background 0.15s;
+        }
+
+        .btn-sm:hover {
+            background: #e2e8f0;
+        }
+
+        .config-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 16px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        label {
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        input[type="number"], input[type="text"] {
+            padding: 10px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 0.95rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        input[type="number"]:focus, input[type="text"]:focus {
+            border-color: var(--primary-color);
+        }
+
+        .pos-checkboxes {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            background: var(--bg-color);
+            padding: 10px 14px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+        }
+
+        .pos-checkboxes label {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .total-questions-indicator {
+            margin-top: 14px;
+            padding: 10px 14px;
+            background: #e0e7ff;
+            border-radius: 8px;
+            font-weight: 700;
+            color: var(--badge-text);
+            text-align: center;
+            font-size: 0.95rem;
+        }
+
+        .btn-primary {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 14px 20px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+            width: 100%;
+            text-align: center;
+        }
+
+        .btn-primary:hover {
+            opacity: 0.92;
+        }
+
+        .btn-primary:active {
+            transform: scale(0.99);
+        }
+
+        .btn-secondary {
+            background: var(--secondary-color);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 10px 16px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-accent {
+            background: var(--accent-color);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 8px 14px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        /* Test Section */
+        .test-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .badge {
+            font-size: 0.8rem;
+            padding: 4px 10px;
+            border-radius: 12px;
+            background: var(--badge-bg);
+            color: var(--badge-text);
+            font-weight: 700;
+        }
+
+        .question-card {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            margin-top: 10px;
+        }
+
+        .question-text {
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: var(--text-main);
+            line-height: 1.4;
+        }
+
+        .question-translation {
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            background: var(--bg-color);
+            padding: 10px 14px;
+            border-radius: 8px;
+            border-left: 4px solid var(--primary-color);
+            line-height: 1.4;
+        }
+
+        .hint-box {
+            padding: 10px 14px;
+            background: #fef3c7;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            color: #b45309;
+            font-weight: 600;
+            display: none;
+        }
+
+        .feedback-box {
+            padding: 12px;
+            border-radius: 8px;
+            font-weight: 700;
+            display: none;
+            margin-top: 10px;
+        }
+
+        .feedback-box.correct {
+            background: #dcfce7;
+            color: #15803d;
+            border-left: 4px solid var(--success-color);
+        }
+
+        .feedback-box.incorrect {
+            background: #fee2e2;
+            color: #b91c1c;
+            border-left: 4px solid var(--danger-color);
+        }
+
+        /* Review Section */
+        .review-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-height: 450px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+
+        .review-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 16px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            background: #ffffff;
+        }
+
+        .review-item.is-wrong {
+            border-left: 5px solid var(--danger-color);
+            background: #fef2f2;
+        }
+
+        .review-item.is-correct {
+            border-left: 5px solid var(--success-color);
+        }
+
+        /* History Section */
+        .history-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            font-size: 0.85rem;
+        }
+
+        .history-table th, .history-table td {
+            padding: 8px 10px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .history-table th {
+            background: var(--bg-color);
+            font-weight: 700;
+            color: var(--text-muted);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .stat-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .stat-box {
+            background: var(--bg-color);
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            text-align: center;
+        }
+
+        .stat-val {
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: var(--primary-color);
+        }
+
+        .stat-lbl {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <header>
+        <h1>📚 ターゲット1900 単語テスト自動生成アプリ <span style="font-size:0.75rem; background:var(--primary-color); color:white; padding:2px 8px; border-radius:12px; font-weight:600;">v1.0</span></h1>
+        <p class="subtitle">『英単語ターゲット1900（6訂版）』完全対応。出題セクション（Part 1 / Part 2 / Part 3 / 全範囲）を選択し、出題形式・問題数をカスタマイズして即座にテストを作成できます。</p>
+    </header>
+
+    <!-- DASHBOARD / HISTORY SECTION -->
+    <div class="card" id="history-card">
+        <div style="display: flex; justify-content: space-between; align-items: center; cursor: pointer;" onclick="toggleHistoryCard()">
+            <div class="section-title" style="margin-bottom: 0;">📈 学習履歴・正答率ダッシュボード</div>
+            <button class="btn-sm" id="history-toggle-btn">閉じる ▲</button>
+        </div>
+
+        <div id="history-card-body" style="margin-top: 14px;">
+            <div class="stat-grid">
+                <div class="stat-box">
+                    <div class="stat-val" id="stat-total-tests">0 回</div>
+                    <div class="stat-lbl">総テスト実施回数</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-val" id="stat-avg-accuracy">0%</div>
+                    <div class="stat-lbl">平均正答率</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-val" id="stat-total-questions">0 問</div>
+                    <div class="stat-lbl">累計解答問題数</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-val" id="stat-p1-accuracy">--%</div>
+                    <div class="stat-lbl">Part 1 正答率</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-val" id="stat-p2-accuracy">--%</div>
+                    <div class="stat-lbl">Part 2 正答率</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-val" id="stat-p3-accuracy">--%</div>
+                    <div class="stat-lbl">Part 3 正答率</div>
+                </div>
+            </div>
+
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 8px;">
+                <span style="font-size: 0.85rem; font-weight: 700; color: var(--text-muted);">📋 直近のテスト履歴（最大50件）</span>
+                <button class="btn-sm" onclick="clearHistory()" style="color: var(--danger-color);">🗑️ 履歴をクリア</button>
+            </div>
+
+            <div style="max-height: 200px; overflow-y: auto; margin-top: 8px;">
+                <table class="history-table">
+                    <thead>
+                        <tr>
+                            <th>日時</th>
+                            <th>Part / 範囲</th>
+                            <th>種別</th>
+                            <th>スコア</th>
+                            <th>正答率</th>
+                        </tr>
+                    </thead>
+                    <tbody id="history-table-body">
+                        <tr>
+                            <td colspan="5" style="text-align:center; padding: 16px; color: var(--text-muted);">まだ学習履歴がありません。テストを完了するとここに自動記録されます。</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- SETUP SECTION -->
+    <div id="setup-section" class="card">
+        <!-- Part Selection Tabs -->
+        <div class="section-title">🎓 出題範囲（Part）の選択</div>
+        <div class="part-tab-container">
+            <button class="part-tab active-all" id="tab-all" onclick="switchPart('all')">
+                <span>🌟 全範囲</span>
+                <span class="part-sub">No.1〜1900 全単語</span>
+            </button>
+            <button class="part-tab" id="tab-p1" onclick="switchPart('1')">
+                <span>📘 Part 1</span>
+                <span class="part-sub">常に打つ基本 800 (1〜800)</span>
+            </button>
+            <button class="part-tab" id="tab-p2" onclick="switchPart('2')">
+                <span>📗 Part 2</span>
+                <span class="part-sub">実力差がつく重要 700 (801〜1500)</span>
+            </button>
+            <button class="part-tab" id="tab-p3" onclick="switchPart('3')">
+                <span>📙 Part 3</span>
+                <span class="part-sub">差がつく難関 400 (1501〜1900)</span>
+            </button>
+        </div>
+
+        <div class="section-title" style="margin-top: 18px;">🎯 出題形式と問題数の指定</div>
+        
+        <div class="preset-btns">
+            <span style="font-size: 0.85rem; align-self: center; font-weight: 600;">クイックプリセット:</span>
+            <button class="btn-sm" onclick="setPreset(10, 10, 0, 0)">標準20問 (英和10 / 穴埋10)</button>
+            <button class="btn-sm" onclick="setPreset(5, 5, 5, 5)">バランス20問 (各5問)</button>
+            <button class="btn-sm" onclick="setPreset(0, 20, 0, 0)">穴埋め特化20問</button>
+        </div>
+
+        <div class="config-grid" style="margin-top: 12px;">
+            <div class="form-group">
+                <label for="count-eiwa">1. 英和問題（単語/熟語 ➔ 日本語意味）</label>
+                <input type="number" id="count-eiwa" value="10" min="0" max="50" onchange="updateTotalCount()">
+            </div>
+
+            <div class="form-group">
+                <label for="count-fill">2. 適語補充問題（英文空欄スペル入力）</label>
+                <input type="number" id="count-fill" value="10" min="0" max="50" onchange="updateTotalCount()">
+            </div>
+
+            <div class="form-group">
+                <label for="count-idiom-meaning">3. 単語・熟語の意味問題（意味の自己判定）</label>
+                <input type="number" id="count-idiom-meaning" value="0" min="0" max="50" onchange="updateTotalCount()">
+            </div>
+
+            <div class="form-group">
+                <label for="count-prep-fill">4. 前置詞・穴埋め問題（前置詞スペル入力）</label>
+                <input type="number" id="count-prep-fill" value="0" min="0" max="50" onchange="updateTotalCount()">
+            </div>
+        </div>
+
+        <div class="form-group" style="margin-top: 14px;">
+            <label>対象品詞の指定:</label>
+            <div class="pos-checkboxes" id="pos-checkboxes-container">
+                <label><input type="checkbox" value="動詞" checked onchange="updateTotalCount()"> 動詞</label>
+                <label><input type="checkbox" value="名詞" checked onchange="updateTotalCount()"> 名詞</label>
+                <label><input type="checkbox" value="形容詞" checked onchange="updateTotalCount()"> 形容詞</label>
+                <label><input type="checkbox" value="副詞" checked onchange="updateTotalCount()"> 副詞</label>
+                <label><input type="checkbox" value="熟語" checked onchange="updateTotalCount()"> 熟語</label>
+            </div>
+        </div>
+
+        <div class="total-questions-indicator" id="total-count-display">
+            ✨ 【全範囲】 合計出題数: 20 問
+        </div>
+
+        <button class="btn-primary" id="start-test-btn" onclick="startTest()" style="margin-top: 20px;">
+            🚀 テストを作成・開始する
+        </button>
+    </div>
+
+    <!-- TEST SECTION -->
+    <div id="test-section" class="card hidden">
+        <div class="progress-bar-bg" style="width: 100%; height: 8px; background: var(--border-color); border-radius: 4px; overflow: hidden; margin-bottom: 16px;">
+            <div class="progress-bar-fill" id="progress-bar" style="width: 0%; height: 100%; background: var(--primary-color); transition: width 0.3s ease;"></div>
+        </div>
+
+        <div class="test-header">
+            <div>
+                <span class="badge" id="q-part-badge">全範囲</span>
+                <span class="badge" id="q-type-badge" style="margin-left:6px; background:#e0f2fe; color:#0369a1;">英和問題</span>
+                <span style="font-size: 0.9rem; font-weight: 600; margin-left: 8px;" id="q-counter">問題 1 / 20</span>
+            </div>
+            <div style="display: flex; gap: 6px; flex-wrap: wrap; align-items: center;">
+                <button class="btn-primary" onclick="playCurrentQuestionAudio()" style="background: var(--primary-color); width: auto; padding: 6px 12px; font-size: 0.85rem;" title="ショートカット: F3 / Ctrl+S">🔊 音声再生 <span style="font-size: 0.75rem; opacity: 0.9; margin-left: 2px;">(F3)</span></button>
+                <button class="btn-secondary" id="auto-audio-btn" onclick="toggleAutoAudio()" style="width: auto; padding: 6px 10px; font-size: 0.85rem; background: var(--secondary-color); color: white;">🔇 自動読み上げ: OFF</button>
+                <button class="btn-accent" onclick="toggleHint()" id="hint-btn" title="ショートカット: F2 / Ctrl+H" style="padding: 6px 10px; font-size: 0.85rem;">💡 ヒント <span style="font-size: 0.75rem; opacity: 0.95; margin-left: 2px;">(F2)</span></button>
+            </div>
+        </div>
+
+        <div class="question-card">
+            <div class="question-text" id="q-text">Loading...</div>
+            <div class="question-translation hidden" id="q-trans"></div>
+            <div class="hint-box" id="hint-box"></div>
+
+            <div class="answer-area">
+                <!-- Text input format -->
+                <div id="input-mode-container">
+                    <label style="margin-bottom: 6px; display: block;" id="answer-input-label">解答をスペルまたは日本語で入力:</label>
+                    <div style="display: flex; gap: 8px;">
+                        <input type="text" id="user-answer-input" placeholder="回答を入力してEnterキー..." style="flex: 1;" onkeydown="if(event.key === 'Enter') checkAnswer()">
+                        <button class="btn-primary" id="submit-btn" onclick="checkAnswer()" style="width: auto; padding: 10px 20px;">回答する</button>
+                    </div>
+                </div>
+
+                <!-- Self-check format (for Japanese translation check) -->
+                <div id="self-check-container" class="hidden">
+                    <div style="display: flex; gap: 10px;">
+                        <button class="btn-secondary" onclick="showSelfAnswer()" style="flex: 1;">👁️ 意味を確認する</button>
+                    </div>
+                    <div id="self-answer-box" class="hidden" style="margin-top: 10px; padding: 14px; background: var(--bg-color); border-radius: 8px;">
+                        <div style="font-weight: 700; color: var(--primary-color);" id="self-correct-text"></div>
+                        <div style="margin-top: 10px; display: flex; gap: 10px;">
+                            <button class="btn-primary" onclick="recordSelfResult(true)" style="background: var(--success-color); flex: 1;">⭕ 正解した</button>
+                            <button class="btn-primary" onclick="recordSelfResult(false)" style="background: var(--danger-color); flex: 1;">❌ 間違えた</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="feedback-box" id="feedback-box"></div>
+
+                <button class="btn-primary hidden" id="next-btn" onclick="nextQuestion()" style="margin-top: 12px;">次の問題へ ➔</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- RESULT SECTION -->
+    <div id="result-section" class="card hidden">
+        <div style="text-align: center; margin-bottom: 24px;">
+            <h2 style="font-size: 1.8rem; color: var(--text-main);">🎉 テスト完了！</h2>
+            <div style="font-size: 2.5rem; font-weight: 800; color: var(--primary-color); margin: 12px 0;" id="score-text">0 / 20</div>
+            <p id="score-comment" style="color: var(--text-muted); font-size: 1rem;"></p>
+        </div>
+
+        <div style="display: flex; gap: 12px; margin-bottom: 24px; flex-wrap: wrap;">
+            <button class="btn-primary" onclick="retryWrongQuestions()" id="retry-wrong-btn" style="flex: 1; background: var(--accent-color);">
+                🔁 誤答単語だけ復習テスト
+            </button>
+            <button class="btn-secondary" onclick="resetToSetup()" style="flex: 1;">
+                ⚙️ 設定に戻って新しいテストを作る
+            </button>
+        </div>
+
+        <div class="section-title">📊 問題と正誤結果の振り返り</div>
+        <div class="review-list" id="review-list"></div>
+    </div>
+</div>
+
+<script>
+    // Embedded Target 1900 Dataset
+    var vocabDataTarget1900 = [{"id": 1, "word": "create", "pos": "動詞", "meaning": "を創り出す、引き起こす", "sentence": "Scientists hope to _____ a new energy source.", "translation": "科学者たちは新しいエネルギー源を創り出すことを望んでいる。", "part": 1}, {"id": 2, "word": "increase", "pos": "動詞", "meaning": "増加する、を増やす", "sentence": "The population continues to _____ rapidly.", "translation": "人口は急速に増加し続けている。", "part": 1}, {"id": 3, "word": "improve", "pos": "動詞", "meaning": "を向上させる、よくなる", "sentence": "He practiced every day to _____ his English skills.", "translation": "彼は英語力を向上させるために毎日練習した。", "part": 1}, {"id": 4, "word": "mean", "pos": "動詞", "meaning": "を意味する、つもりである", "sentence": "What does this technical term _____?", "translation": "この専門用語はどういう意味ですか？", "part": 1}, {"id": 5, "word": "own", "pos": "動詞", "meaning": "を所有している", "sentence": "They _____ a beautiful house near the lake.", "translation": "彼らは湖の近くに美しい家を所有している。", "part": 1}, {"id": 6, "word": "include", "pos": "動詞", "meaning": "を含む", "sentence": "The tour price does not _____ lunch.", "translation": "ツアーの価格には昼食が含まれていません。", "part": 1}, {"id": 7, "word": "consider", "pos": "動詞", "meaning": "をみなす、について考える", "sentence": "We should _____ all options before deciding.", "translation": "決定する前にすべての選択肢を考慮すべきだ。", "part": 1}, {"id": 8, "word": "allow", "pos": "動詞", "meaning": "を許す、可能にする", "sentence": "Smartphones _____ us to access information easily.", "translation": "スマートフォンは私たちが容易に情報にアクセスすることを可能にする。", "part": 1}, {"id": 9, "word": "suggest", "pos": "動詞", "meaning": "を提案する、を暗示する", "sentence": "She _____ed an effective plan for the project.", "translation": "彼女はプロジェクトのための効果的な計画を提案した。", "part": 1}, {"id": 10, "word": "produce", "pos": "動詞", "meaning": "を生産する、を取り出す", "sentence": "This factory can _____ high-quality goods.", "translation": "この工場は高品質な製品を生産できる。", "part": 1}, {"id": 11, "word": "decide", "pos": "動詞", "meaning": "を決める、決定する", "sentence": "They must _____ on their future career paths.", "translation": "彼らは自分の将来の進路を決めなければならない。", "part": 1}, {"id": 12, "word": "offer", "pos": "動詞", "meaning": "を提供する、申し出る", "sentence": "The hotel _____s excellent services to guests.", "translation": "そのホテルは客に優れたサービスを提供する。", "part": 1}, {"id": 13, "word": "require", "pos": "動詞", "meaning": "を要求する、必要とする", "sentence": "This job will _____ specialized technical skills.", "translation": "この仕事には専門的な技術が必要となる。", "part": 1}, {"id": 14, "word": "share", "pos": "動詞", "meaning": "を共有する、分担する", "sentence": "Friends should _____ their thoughts and feelings.", "translation": "友人は自分の考えや感情を共有すべきだ。", "part": 1}, {"id": 15, "word": "store", "pos": "動詞", "meaning": "を保存する、蓄える", "sentence": "Cloud servers can _____ vast amounts of data.", "translation": "クラウドサーバーは膨大な量のデータを保存できる。", "part": 1}, {"id": 16, "word": "tend", "pos": "動詞", "meaning": "傾向がある、を世話する", "sentence": "Students _____ to feel anxious before exams.", "translation": "生徒は試験前に不安を感じる傾向がある。", "part": 1}, {"id": 17, "word": "concern", "pos": "動詞", "meaning": "に関係する、心配している", "sentence": "Environmental pollution _____s us all.", "translation": "環境汚染は私たち全員に関係している。", "part": 1}, {"id": 18, "word": "describe", "pos": "動詞", "meaning": "について述べる、説明する", "sentence": "Please _____ what happened during the incident.", "translation": "事件の間に何が起こったのか説明してください。", "part": 1}, {"id": 19, "word": "involve", "pos": "動詞", "meaning": "を関与させる、伴う", "sentence": "Starting a business will _____ taking risks.", "translation": "起業することはリスクを伴う。", "part": 1}, {"id": 20, "word": "reduce", "pos": "動詞", "meaning": "を減らす、縮小する", "sentence": "Solar power helps _____ carbon emissions.", "translation": "太陽光発電は二酸化炭素排出量を減らすのに役立つ。", "part": 1}, {"id": 25, "word": "affect", "pos": "動詞", "meaning": "に影響を及ぼす", "sentence": "Lack of sleep can negative _____ your health.", "translation": "睡眠不足は健康に悪影響を及ぼし得る。", "part": 1}, {"id": 26, "word": "deal with", "pos": "熟語", "meaning": "を処理する、扱う", "sentence": "How will you _____ this difficult situation?", "translation": "あなたはこの困難な状況をどのように処理しますか？", "part": 1}, {"id": 27, "word": "avoid", "pos": "動詞", "meaning": "を避ける", "sentence": "Drivers should _____ using phones while driving.", "translation": "ドライバーは運転中の携帯電話の使用を避けるべきだ。", "part": 1}, {"id": 29, "word": "realize", "pos": "動詞", "meaning": "に気づく、を実現する", "sentence": "I did not _____ the importance of time.", "translation": "私は時間の重要性に気づいていなかった。", "part": 1}, {"id": 30, "word": "encourage", "pos": "動詞", "meaning": "を励ます、奨励する", "sentence": "Teachers should _____ students to ask questions.", "translation": "教師は生徒が質問するよう励ますべきだ。", "part": 1}, {"id": 31, "word": "compare", "pos": "動詞", "meaning": "を比較する、たとえる", "sentence": "Do not _____ yourself with other people.", "translation": "自分を他の人と比較してはいけない。", "part": 1}, {"id": 33, "word": "exist", "pos": "動詞", "meaning": "存在する、生きる", "sentence": "Life cannot _____ without fresh water.", "translation": "淡水なしでは生命は存在できない。", "part": 1}, {"id": 36, "word": "depend on", "pos": "熟語", "meaning": "に頼る、〜次第である", "sentence": "The result will _____ your daily effort.", "translation": "結果は毎日の努力にかかっている。", "part": 1}, {"id": 41, "word": "idea", "pos": "名詞", "meaning": "考え、見解、概念", "sentence": "She proposed an innovative _____ for the app.", "translation": "彼女はアプリのための画期的なアイデアを提案した。", "part": 1}, {"id": 45, "word": "research", "pos": "名詞", "meaning": "研究、調査", "sentence": "Medical _____ is essential for curing diseases.", "translation": "病気を治すためには医学的研究が不可欠である。", "part": 1}, {"id": 48, "word": "effect", "pos": "名詞", "meaning": "影響、効果、結果", "sentence": "The new law will have a positive _____ on the economy.", "translation": "新しい法律は経済に好影響をもたらすだろう。", "part": 1}, {"id": 51, "word": "environment", "pos": "名詞", "meaning": "環境", "sentence": "Protecting the global _____ is our duty.", "translation": "地球環境を守ることは私たちの義務だ。", "part": 1}, {"id": 52, "word": "skill", "pos": "名詞", "meaning": "技能、熟練", "sentence": "Communication is a vital _____ for teamwork.", "translation": "コミュニケーションはチームワークに不可欠な技能だ。", "part": 1}, {"id": 55, "word": "value", "pos": "名詞", "meaning": "価値、価格、評価", "sentence": "Traditional customs hold deep cultural _____.", "translation": "伝統的な習慣は深い文化的な価値を持っている。", "part": 1}, {"id": 58, "word": "knowledge", "pos": "名詞", "meaning": "知識、認識", "sentence": "Acquiring _____ boosts your confidence.", "translation": "知識を身につけることは自信を高める。", "part": 1}, {"id": 61, "word": "benefit", "pos": "名詞", "meaning": "利益、恩恵", "sentence": "Regular exercise offers immense health _____s.", "translation": "定期的な運動は健康に多大な恩恵をもたらす。", "part": 1}, {"id": 74, "word": "evidence", "pos": "名詞", "meaning": "証拠", "sentence": "There is no clear _____ to support his claim.", "translation": "彼の主張を裏付ける明確な証拠はない。", "part": 1}, {"id": 77, "word": "technology", "pos": "名詞", "meaning": "科学技術、応用技術", "sentence": "Digital _____ transforms modern business.", "translation": "デジタル技術は現代ビジネスを変革する。", "part": 1}, {"id": 78, "word": "culture", "pos": "名詞", "meaning": "文化、教養", "sentence": "Food plays a central role in Japanese _____.", "translation": "食べ物は日本の文化において中心的な役割を果たす。", "part": 1}, {"id": 79, "word": "appropriate", "pos": "形容詞", "meaning": "適切な、適当な", "sentence": "Choose _____ words when speaking formally.", "translation": "改まった場所で話すときは適切な言葉を選びなさい。", "part": 1}, {"id": 80, "word": "likely", "pos": "形容詞", "meaning": "ありそうな、〜しそうな", "sentence": "Prices are _____ to increase next month.", "translation": "来月価格が上昇する可能性が高い。", "part": 1}, {"id": 84, "word": "common", "pos": "形容詞", "meaning": "共通の、普通の", "sentence": "Colds are very _____ during winter.", "translation": "冬の時期風邪はごく普通のことだ。", "part": 1}, {"id": 92, "word": "various", "pos": "形容詞", "meaning": "さまざまな、いくつかの", "sentence": "The museum displays _____ historical artifacts.", "translation": "博物館にはさまざまな歴史的工芸品が展示されている。", "part": 1}, {"id": 93, "word": "available", "pos": "形容詞", "meaning": "手に入る、利用できる", "sentence": "Tickets are _____ online and at the box office.", "translation": "チケットはオンラインと窓口で手に入る。", "part": 1}, {"id": 100, "word": "in spite of", "pos": "熟語", "meaning": "にもかかわらず", "sentence": "They played soccer _____ the heavy rain.", "translation": "彼らは激しい雨にもかかわらずサッカーをした。", "part": 1}, {"id": 801, "word": "assess", "pos": "動詞", "meaning": "を評価する、査定する", "sentence": "Teachers _____ student progress through tests.", "translation": "教師はテストを通じて生徒の進歩を評価する。", "part": 2}, {"id": 802, "word": "approve", "pos": "動詞", "meaning": "を承認する、賛成する", "sentence": "The manager will _____ the new budget.", "translation": "マネージャーは新しい予算を承認する予定だ。", "part": 2}, {"id": 805, "word": "yield", "pos": "動詞", "meaning": "をもたらす、屈する", "sentence": "Good soil will _____ a rich harvest.", "translation": "良い土壌は豊かな収穫をもたらす。", "part": 2}, {"id": 806, "word": "exhibit", "pos": "動詞", "meaning": "を展示する、示す", "sentence": "The artist will _____ her paintings in Paris.", "translation": "その芸術家はパリで自分の絵画を展示する予定だ。", "part": 2}, {"id": 807, "word": "distribute", "pos": "動詞", "meaning": "を分配する、配布する", "sentence": "They will _____ flyers on the street.", "translation": "彼らは通りでチラシを配布する予定だ。", "part": 2}, {"id": 815, "word": "relieve", "pos": "動詞", "meaning": "を和らげる、安心させる", "sentence": "Music helps _____ daily stress.", "translation": "音楽は毎日のストレスを和らげるのに役立つ。", "part": 2}, {"id": 824, "word": "endure", "pos": "動詞", "meaning": "に耐える、持ちこたえる", "sentence": "Runners must _____ intense cold weather.", "translation": "ランナーは厳しい寒さに耐えなければならない。", "part": 2}, {"id": 831, "word": "get rid of", "pos": "熟語", "meaning": "を取り除く、処分する", "sentence": "We should _____ old rubbish in the garage.", "translation": "車庫にある古いゴミを処分すべきだ。", "part": 2}, {"id": 832, "word": "prohibit", "pos": "動詞", "meaning": "を禁止する", "sentence": "Laws _____ dumping waste into rivers.", "translation": "法律は川への廃棄物の投棄を禁止している。", "part": 2}, {"id": 836, "word": "ruin", "pos": "動詞", "meaning": "を台無しにする、破滅させる", "sentence": "Do not let bad news _____ your mood.", "translation": "悪い知らせで気分を台無しにされないようにしなさい。", "part": 2}, {"id": 839, "word": "modify", "pos": "動詞", "meaning": "を修正する、変更する", "sentence": "They decided to _____ the original plan.", "translation": "彼らは元の計画を修正することを決定した。", "part": 2}, {"id": 841, "word": "passion", "pos": "名詞", "meaning": "情熱", "sentence": "He has a strong _____ for classical music.", "translation": "彼はクラシック音楽に強い情熱を持っている。", "part": 2}, {"id": 846, "word": "gravity", "pos": "名詞", "meaning": "重力、引力", "sentence": "An apple falls due to Earth's _____.", "translation": "リンゴは地球の重力によって落ちる。", "part": 2}, {"id": 852, "word": "infection", "pos": "名詞", "meaning": "感染、感染症", "sentence": "Disinfecting wounds prevents dangerous _____.", "translation": "傷口を消毒することは危険な感染を防ぐ。", "part": 2}, {"id": 856, "word": "instinct", "pos": "名詞", "meaning": "本能、直感", "sentence": "Animals trust their natural _____s to survive.", "translation": "動物は生き残るために自然の本能を信じる。", "part": 2}, {"id": 857, "word": "faith", "pos": "名詞", "meaning": "信頼、信仰", "sentence": "She kept her _____ despite difficulties.", "translation": "彼女は困難にもかかわらず信頼を持ち続けた。", "part": 2}, {"id": 862, "word": "architecture", "pos": "名詞", "meaning": "建築、構造", "sentence": "Ancient Greek _____ is famous worldwide.", "translation": "古代ギリシャ建築は世界的に有名だ。", "part": 2}, {"id": 867, "word": "drought", "pos": "名詞", "meaning": "干ばつ、水不足", "sentence": "The long _____ severely reduced wheat production.", "translation": "長引く干ばつが小麦の生産量を著しく減少させた。", "part": 2}, {"id": 874, "word": "for the sake of", "pos": "熟語", "meaning": "のために、の目的で", "sentence": "Work hard _____ your family's happiness.", "translation": "家族の幸せのために懸命に働きなさい。", "part": 2}, {"id": 879, "word": "precious", "pos": "形容詞", "meaning": "貴重な、高価な", "sentence": "Time spent with family is _____.", "translation": "家族と過ごす時間は貴重である。", "part": 2}, {"id": 880, "word": "generous", "pos": "形容詞", "meaning": "寛大な、気前のよい", "sentence": "She was very _____ with her advice.", "translation": "彼女は自分のアドバイスを惜しみなく与えてくれた。", "part": 2}, {"id": 882, "word": "optimistic", "pos": "形容詞", "meaning": "楽観的な", "sentence": "Try to stay _____ even during tough times.", "translation": "辛い時期であっても楽観的であり続けるように努めなさい。", "part": 2}, {"id": 886, "word": "ultimate", "pos": "形容詞", "meaning": "究極の、最終の", "sentence": "Winning the gold medal was his _____ dream.", "translation": "金メダルを獲得することが彼の究極の夢だった。", "part": 2}, {"id": 1501, "word": "bless", "pos": "動詞", "meaning": "に恩恵を与える、祝福する", "sentence": "May good fortune _____ your new journey.", "translation": "あなたの新しい旅に幸運の恵みがありますように。", "part": 3}, {"id": 1508, "word": "invade", "pos": "動詞", "meaning": "を侵略する、侵害する", "sentence": "We must not _____ other people's privacy.", "translation": "他人のプライバシーを侵害してはならない。", "part": 3}, {"id": 1520, "word": "stir", "pos": "動詞", "meaning": "をかき回す、揺り動かす", "sentence": "Please _____ the sauce continuously.", "translation": "ソースを絶えずかき混ぜてください。", "part": 3}, {"id": 1528, "word": "decay", "pos": "動詞", "meaning": "腐敗する、衰える", "sentence": "Fallen leaves begin to _____ naturally.", "translation": "落葉は自然に腐敗し始める。", "part": 3}, {"id": 1529, "word": "contaminate", "pos": "動詞", "meaning": "を汚染する", "sentence": "Chemicals can _____ the river ecosystem.", "translation": "化学物質は川の生態系を汚染する可能性がある。", "part": 3}, {"id": 1532, "word": "tolerate", "pos": "動詞", "meaning": "を許容する、我慢する", "sentence": "The boss will not _____ bad conduct.", "translation": "上司は不適切な行為を許容しないだろう。", "part": 3}, {"id": 1541, "word": "entrepreneur", "pos": "名詞", "meaning": "起業家、実業家", "sentence": "The ambitious _____ founded a biotechnology startup.", "translation": "野心的な起業家がバイオテクノロジーのスタートアップを設立した。", "part": 3}, {"id": 1543, "word": "put up with", "pos": "熟語", "meaning": "を我慢する、耐える", "sentence": "I cannot _____ this noisy traffic any longer.", "translation": "このうるさい交通騒音にはもう耐えられない。", "part": 3}, {"id": 1547, "word": "sociology", "pos": "名詞", "meaning": "社会学", "sentence": "He teaches _____ at a state university.", "translation": "彼は州立大学で社会学を教えている。", "part": 3}, {"id": 1554, "word": "frontier", "pos": "名詞", "meaning": "国境、未開拓分野", "sentence": "AI technology is the new _____ in medicine.", "translation": "AI技術は医学における新たな未開拓分野だ。", "part": 3}, {"id": 1566, "word": "odor", "pos": "名詞", "meaning": "におい、気配", "sentence": "The baking bread emitted a sweet _____.", "translation": "焼きたてのパンから甘い香りが漂った。", "part": 3}, {"id": 1577, "word": "hygiene", "pos": "名詞", "meaning": "衛生、健康法", "sentence": "Hospital workers practice strict hand _____.", "translation": "病院のスタッフは厳格な手洗い衛生を実践している。", "part": 3}, {"id": 1580, "word": "authentic", "pos": "形容詞", "meaning": "本物の、信頼できる", "sentence": "This painting is guaranteed to be _____.", "translation": "この絵画は本物であることが保証されている。", "part": 3}, {"id": 1583, "word": "absurd", "pos": "形容詞", "meaning": "ばかげた、不合理な", "sentence": "It is _____ to expect results without effort.", "translation": "努力なしに成果を期待するのはばかげている。", "part": 3}, {"id": 1589, "word": "swift", "pos": "形容詞", "meaning": "迅速な、素早い", "sentence": "She gave a _____ response to the email.", "translation": "彼女はメールに対して迅速な返信をした。", "part": 3}, {"id": 1600, "word": "affluent", "pos": "形容詞", "meaning": "裕福な、豊富な", "sentence": "An _____ country enjoys high living standards.", "translation": "裕福な国は高い生活水準を享受する。", "part": 3}, {"id": 1601, "word": "collaborate", "pos": "動詞", "meaning": "共同して働く、協力する", "sentence": "Two companies decided to _____ on research.", "translation": "2つの会社が研究で協力することを決定した。", "part": 3}, {"id": 1608, "word": "catch up with", "pos": "熟語", "meaning": "に追いつく", "sentence": "She ran fast to _____ her classmates.", "translation": "彼女はクラスメイトに追いつくために速く走った。", "part": 3}, {"id": 1672, "word": "altitude", "pos": "名詞", "meaning": "高度、標高", "sentence": "The plane reached an _____ of 10,000 meters.", "translation": "飛行機は高度10,000メートルに達した。", "part": 3}, {"id": 1785, "word": "stubborn", "pos": "形容詞", "meaning": "頑固な、強情な", "sentence": "The _____ child refused to go to bed.", "translation": "その頑固な子供は寝るのを拒んだ。", "part": 3}, {"id": 1833, "word": "do away with", "pos": "熟語", "meaning": "を廃止する、処分する", "sentence": "The school decided to _____ old regulations.", "translation": "学校は古い校則を廃止することを決定した。", "part": 3}, {"id": 1852, "word": "basin", "pos": "名詞", "meaning": "流域、盆地", "sentence": "The river _____ provides water to millions.", "translation": "その川の流域は何百万もの人々に水を提供している。", "part": 3}, {"id": 1890, "word": "humid", "pos": "形容詞", "meaning": "湿気のある、蒸し暑い", "sentence": "The air was hot and _____ before the thunderstorm.", "translation": "雷雨の前は空気が暑く湿気があった。", "part": 3}];
+
+    var PREPOSITIONS = new Set(['in', 'on', 'at', 'to', 'for', 'with', 'of', 'about', 'from', 'up', 'off', 'out', 'down', 'over', 'by', 'into', 'after', 'through', 'away', 'back', 'along', 'across']);
+
+    var currentPart = 'all'; // 'all', '1', '2', '3'
+    var currentQuestions = [];
+    var currentIndex = 0;
+    var score = 0;
+    var wrongQuestions = [];
+    var isAnswerChecked = false;
+    var isRetryTest = false;
+    var autoAudioEnabled = false;
+
+    // Attach globals to window explicitly
+    window.vocabDataTarget1900 = vocabDataTarget1900;
+    window.currentPart = currentPart;
+    window.currentQuestions = currentQuestions;
+    window.currentIndex = currentIndex;
+
+    // LocalStorage History
+    function loadHistory() {
+        try {
+            const data = localStorage.getItem('target1900_test_history');
+            return data ? JSON.parse(data) : [];
+        } catch (e) {
+            return [];
+        }
+    }
+
+    function saveHistoryRecord(score, total, percent, isRetry) {
+        try {
+            const history = loadHistory();
+            const partName = currentPart === 'all' ? '全範囲' : `Part ${currentPart}`;
+            const now = new Date();
+            const dateStr = `${now.getMonth()+1}/${now.getDate()} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+            
+            history.unshift({
+                date: dateStr,
+                part: partName,
+                partKey: currentPart,
+                score: score,
+                total: total,
+                percent: percent,
+                isRetry: isRetry
+            });
+
+            if (history.length > 50) history.pop();
+            localStorage.setItem('target1900_test_history', JSON.stringify(history));
+            renderHistorySection();
+        } catch (e) {
+            console.error('Failed to save history', e);
+        }
+    }
+
+    function clearHistory() {
+        if (confirm('学習履歴をすべて削除しますか？')) {
+            localStorage.removeItem('target1900_test_history');
+            renderHistorySection();
+        }
+    }
+
+    function renderHistorySection() {
+        const history = loadHistory();
+        const tbody = document.getElementById('history-table-body');
+        
+        if (history.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding: 16px; color: var(--text-muted);">まだ学習履歴がありません。テストを完了するとここに自動記録されます。</td></tr>';
+            setTextContent('stat-total-tests', '0 回');
+            setTextContent('stat-avg-accuracy', '0%');
+            setTextContent('stat-total-questions', '0 問');
+            setTextContent('stat-p1-accuracy', '--%');
+            setTextContent('stat-p2-accuracy', '--%');
+            setTextContent('stat-p3-accuracy', '--%');
+            return;
+        }
+
+        let totalScore = 0;
+        let totalQuestions = 0;
+        let p1Score = 0, p1Total = 0;
+        let p2Score = 0, p2Total = 0;
+        let p3Score = 0, p3Total = 0;
+
+        history.forEach(rec => {
+            totalScore += rec.score;
+            totalQuestions += rec.total;
+            if (rec.partKey === '1') { p1Score += rec.score; p1Total += rec.total; }
+            else if (rec.partKey === '2') { p2Score += rec.score; p2Total += rec.total; }
+            else if (rec.partKey === '3') { p3Score += rec.score; p3Total += rec.total; }
+        });
+
+        const avgAcc = Math.round((totalScore / totalQuestions) * 100);
+        const p1Acc = p1Total > 0 ? `${Math.round((p1Score / p1Total) * 100)}%` : '--%';
+        const p2Acc = p2Total > 0 ? `${Math.round((p2Score / p2Total) * 100)}%` : '--%';
+        const p3Acc = p3Total > 0 ? `${Math.round((p3Score / p3Total) * 100)}%` : '--%';
+
+        setTextContent('stat-total-tests', `${history.length} 回`);
+        setTextContent('stat-avg-accuracy', `${avgAcc}%`);
+        setTextContent('stat-total-questions', `${totalQuestions} 問`);
+        setTextContent('stat-p1-accuracy', p1Acc);
+        setTextContent('stat-p2-accuracy', p2Acc);
+        setTextContent('stat-p3-accuracy', p3Acc);
+
+        tbody.innerHTML = '';
+        history.slice(0, 15).forEach(rec => {
+            const tr = document.createElement('tr');
+            const typeBadge = rec.isRetry ? '復習' : '通常';
+            let badgeClass = 'background:#dcfce7; color:#15803d;';
+            if (rec.percent < 60) badgeClass = 'background:#fee2e2; color:#b91c1c;';
+            else if (rec.percent < 80) badgeClass = 'background:#fef3c7; color:#b45309;';
+
+            tr.innerHTML = `
+                <td style="padding:8px;">${rec.date}</td>
+                <td style="padding:8px;"><span class="badge" style="font-size:0.75rem;">${rec.part}</span></td>
+                <td style="padding:8px;"><span style="font-size:0.75rem; color:var(--text-muted);">${typeBadge}</span></td>
+                <td style="padding:8px;"><b>${rec.score}</b> / ${rec.total}</td>
+                <td style="padding:8px;"><span style="padding:2px 8px; border-radius:10px; font-weight:700; font-size:0.8rem; ${badgeClass}">${rec.percent}%</span></td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    function toggleHistoryCard() {
+        const body = document.getElementById('history-card-body');
+        const btn = document.getElementById('history-toggle-btn');
+        if (body.classList.contains('hidden')) {
+            body.classList.remove('hidden');
+            setTextContent('history-toggle-btn', '閉じる ▲');
+        } else {
+            body.classList.add('hidden');
+            setTextContent('history-toggle-btn', '開く ▼');
+        }
+    }
+
+    function setTextContent(id, text) {
+        const el = document.getElementById(id);
+        if (el) {
+            el.textContent = text;
+            try { el.innerText = text; } catch(e) {}
+        }
+    }
+
+    // Switch Part
+    function switchPart(part) {
+        currentPart = part;
+        window.currentPart = part;
+        document.getElementById('tab-all').className = 'part-tab' + (part === 'all' ? ' active-all' : '');
+        document.getElementById('tab-p1').className = 'part-tab' + (part === '1' ? ' active-p1' : '');
+        document.getElementById('tab-p2').className = 'part-tab' + (part === '2' ? ' active-p2' : '');
+        document.getElementById('tab-p3').className = 'part-tab' + (part === '3' ? ' active-p3' : '');
+
+        const startBtn = document.getElementById('start-test-btn');
+        if (part === '1') startBtn.style.background = 'var(--part1-color)';
+        else if (part === '2') startBtn.style.background = 'var(--part2-color)';
+        else if (part === '3') startBtn.style.background = 'var(--part3-color)';
+        else startBtn.style.background = 'var(--all-color)';
+
+        updateTotalCount();
+    }
+
+    function getSelectedDataset() {
+        if (currentPart === '1') return vocabDataTarget1900.filter(item => item.part === 1);
+        if (currentPart === '2') return vocabDataTarget1900.filter(item => item.part === 2);
+        if (currentPart === '3') return vocabDataTarget1900.filter(item => item.part === 3);
+        return vocabDataTarget1900;
+    }
+
+    function updateTotalCount() {
+        const eiwa = parseInt(document.getElementById('count-eiwa').value) || 0;
+        const fill = parseInt(document.getElementById('count-fill').value) || 0;
+        const idiomMeaning = parseInt(document.getElementById('count-idiom-meaning').value) || 0;
+        const prepFill = parseInt(document.getElementById('count-prep-fill').value) || 0;
+        const total = eiwa + fill + idiomMeaning + prepFill;
+        const partName = currentPart === 'all' ? '全範囲' : `Part ${currentPart}`;
+        setTextContent('total-count-display', `✨ 【${partName}】 合計出題数: ${total} 問`);
+    }
+
+    function setPreset(eiwa, fill, idiomMeaning, prepFill) {
+        document.getElementById('count-eiwa').value = eiwa;
+        document.getElementById('count-fill').value = fill;
+        document.getElementById('count-idiom-meaning').value = idiomMeaning;
+        document.getElementById('count-prep-fill').value = prepFill;
+        updateTotalCount();
+    }
+
+    function shuffleArray(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]];
+        }
+        return array;
+    }
+
+    function filterData() {
+        const posCheckboxes = document.querySelectorAll('#pos-checkboxes-container input[type="checkbox"]:checked');
+        const selectedPOS = Array.from(posCheckboxes).map(cb => cb.value);
+        const dataset = getSelectedDataset();
+
+        return dataset.filter(item => selectedPOS.includes(item.pos));
+    }
+
+    function extractPreposition(word) {
+        const parts = word.trim().split(/\s+/);
+        const preps = parts.filter(p => PREPOSITIONS.has(p.toLowerCase()));
+        return preps.length > 0 ? preps[preps.length - 1] : null;
+    }
+
+    function startTest() {
+        isRetryTest = false;
+        const filtered = filterData();
+        if (filtered.length === 0) {
+            alert('選択された品詞に一致する単語が見つかりませんでした。品詞のチェックボックスを確認してください。');
+            return;
+        }
+
+        const countEiwa = parseInt(document.getElementById('count-eiwa').value) || 0;
+        const countFill = parseInt(document.getElementById('count-fill').value) || 0;
+        const countIdiomMeaning = parseInt(document.getElementById('count-idiom-meaning').value) || 0;
+        const countPrepFill = parseInt(document.getElementById('count-prep-fill').value) || 0;
+
+        const totalRequested = countEiwa + countFill + countIdiomMeaning + countPrepFill;
+
+        if (totalRequested <= 0) {
+            alert('少なくとも1つの出題形式で1問以上を指定してください。');
+            return;
+        }
+
+        // 1. 英和問題
+        const eiwaPool = shuffleArray([...filtered]);
+        const selectedEiwa = eiwaPool.slice(0, Math.min(countEiwa, eiwaPool.length)).map(item => ({
+            ...item,
+            testType: 'eiwa',
+            badgeTitle: '英和問題',
+            targetAnswer: item.meaning
+        }));
+
+        // 2. 適語補充問題
+        const fillPool = shuffleArray([...filtered]);
+        const selectedFill = fillPool.slice(0, Math.min(countFill, fillPool.length)).map(item => ({
+            ...item,
+            testType: 'fill',
+            badgeTitle: '適語補充（スペル入力）',
+            targetAnswer: item.word
+        }));
+
+        // 3. 単語・熟語の意味問題
+        const idiomMeaningPool = shuffleArray([...filtered]);
+        const selectedIdiomMeaning = idiomMeaningPool.slice(0, Math.min(countIdiomMeaning, idiomMeaningPool.length)).map(item => ({
+            ...item,
+            testType: 'idiom-meaning',
+            badgeTitle: '意味問題',
+            targetAnswer: item.meaning
+        }));
+
+        // 4. 前置詞・穴埋め問題
+        const prepFillPool = shuffleArray([...filtered]);
+        const selectedPrepFill = prepFillPool.slice(0, Math.min(countPrepFill, prepFillPool.length)).map(item => {
+            const prep = extractPreposition(item.word) || item.word.split(' ').pop();
+            return {
+                ...item,
+                testType: 'prep-fill',
+                badgeTitle: '前置詞・穴埋め',
+                targetAnswer: prep
+            };
+        });
+
+        currentQuestions = shuffleArray([
+            ...selectedEiwa,
+            ...selectedFill,
+            ...selectedIdiomMeaning,
+            ...selectedPrepFill
+        ]);
+
+        window.currentQuestions = currentQuestions;
+
+        if (currentQuestions.length === 0) {
+            alert('テスト問題を生成できませんでした。条件を再確認してください。');
+            return;
+        }
+
+        currentIndex = 0;
+        window.currentIndex = 0;
+        score = 0;
+        wrongQuestions = [];
+
+        document.getElementById('setup-section').classList.add('hidden');
+        document.getElementById('result-section').classList.add('hidden');
+        document.getElementById('test-section').classList.remove('hidden');
+
+        showQuestion();
+    }
+
+    // Audio Playback
+    function speakText(text) {
+        if (!('speechSynthesis' in window)) return;
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = 'en-US';
+        utterance.rate = 0.9;
+        window.speechSynthesis.speak(utterance);
+    }
+
+    function playCurrentQuestionAudio() {
+        const q = currentQuestions[currentIndex];
+        if (!q) return;
+        if (q.testType === 'fill') {
+            const fillText = q.sentence ? q.sentence.replace('_____', q.word) : q.word;
+            speakText(fillText);
+        } else {
+            speakText(q.word);
+        }
+    }
+
+    function toggleAutoAudio() {
+        autoAudioEnabled = !autoAudioEnabled;
+        const btn = document.getElementById('auto-audio-btn');
+        setTextContent('auto-audio-btn', autoAudioEnabled ? '🔊 自動読み上げ: ON' : '🔇 自動読み上げ: OFF');
+        btn.style.background = autoAudioEnabled ? 'var(--success-color)' : 'var(--secondary-color)';
+    }
+
+    function showQuestion() {
+        isAnswerChecked = false;
+        const q = currentQuestions[currentIndex];
+
+        const partLabel = currentPart === 'all' ? '全範囲' : `Part ${currentPart}`;
+        setTextContent('q-part-badge', partLabel);
+        setTextContent('q-type-badge', q.badgeTitle);
+        setTextContent('q-counter', `問題 ${currentIndex + 1} / ${currentQuestions.length}`);
+
+        const progressPercent = ((currentIndex) / currentQuestions.length) * 100;
+        const pBar = document.getElementById('progress-bar');
+        if (pBar) {
+            pBar.style.width = `${progressPercent}%`;
+            pBar.style.background = currentPart === '1' ? 'var(--part1-color)' : (currentPart === '2' ? 'var(--part2-color)' : (currentPart === '3' ? 'var(--part3-color)' : 'var(--all-color)'));
+        }
+
+        document.getElementById('hint-box').style.display = 'none';
+        setTextContent('hint-box', '');
+        document.getElementById('feedback-box').style.display = 'none';
+        document.getElementById('next-btn').classList.add('hidden');
+
+        const inputContainer = document.getElementById('input-mode-container');
+        const selfContainer = document.getElementById('self-check-container');
+        const selfAnswerBox = document.getElementById('self-answer-box');
+        const userAnsInput = document.getElementById('user-answer-input');
+
+        userAnsInput.value = '';
+        userAnsInput.disabled = false;
+        document.getElementById('submit-btn').disabled = false;
+        selfAnswerBox.classList.add('hidden');
+
+        const qTransElem = document.getElementById('q-trans');
+
+        if (q.testType === 'eiwa' || q.testType === 'idiom-meaning') {
+            setTextContent('q-text', `${q.word} (${q.pos})`);
+            qTransElem.classList.add('hidden');
+
+            inputContainer.classList.add('hidden');
+            selfContainer.classList.remove('hidden');
+            setTextContent('self-correct-text', `正解（意味）: ${q.meaning}`);
+        } else if (q.testType === 'fill') {
+            setTextContent('q-text', q.sentence);
+            setTextContent('q-trans', `【和訳】 ${q.translation}`);
+            qTransElem.classList.remove('hidden');
+
+            inputContainer.classList.remove('hidden');
+            selfContainer.classList.add('hidden');
+            setTextContent('answer-input-label', `空欄（_____）に入る英単語のスペルを入力:`);
+            userAnsInput.focus();
+            if (autoAudioEnabled) { setTimeout(() => { playCurrentQuestionAudio(); }, 200); }
+        } else if (q.testType === 'prep-fill') {
+            const prep = q.targetAnswer;
+            const wordWithBlank = q.word.replace(new RegExp(`\\b${prep}\\b`, 'i'), '_____');
+            setTextContent('q-text', `${wordWithBlank}  (意味: ${q.meaning})`);
+            if (q.sentence && q.translation) {
+                setTextContent('q-trans', `【例文】 ${q.sentence.replace(new RegExp(`\\b${prep}\\b`, 'i'), '_____')}\n【和訳】 ${q.translation}`);
+                qTransElem.classList.remove('hidden');
+            } else {
+                qTransElem.classList.add('hidden');
+            }
+
+            inputContainer.classList.remove('hidden');
+            selfContainer.classList.add('hidden');
+            setTextContent('answer-input-label', `空欄（_____）に入る前置詞・単語のスペルを入力:`);
+            userAnsInput.focus();
+            if (autoAudioEnabled) { setTimeout(() => { playCurrentQuestionAudio(); }, 200); }
+        }
+    }
+
+    function toggleHint() {
+        const q = currentQuestions[currentIndex];
+        const hintBox = document.getElementById('hint-box');
+        
+        if (hintBox.style.display === 'block') {
+            hintBox.style.display = 'none';
+            return;
+        }
+
+        let hintText = '';
+        if (q.testType === 'fill' || q.testType === 'prep-fill') {
+            const target = q.targetAnswer.trim();
+            const firstChar = target.charAt(0);
+            hintText = `💡 ヒント: 頭文字は「 ${firstChar.toUpperCase()} 」 （全 ${target.length} 文字: ${firstChar}${'*'.repeat(target.length - 1)}）`;
+        } else {
+            hintText = `💡 ヒント: 品詞は【${q.pos}】です。（単語: ${q.word}）`;
+        }
+
+        setTextContent('hint-box', hintText);
+        hintBox.style.display = 'block';
+    }
+
+    function checkAnswer() {
+        if (isAnswerChecked) return;
+
+        const q = currentQuestions[currentIndex];
+        const userAns = document.getElementById('user-answer-input').value.trim();
+
+        if (!userAns) {
+            alert('回答を入力してください。');
+            return;
+        }
+
+        isAnswerChecked = true;
+        const feedback = document.getElementById('feedback-box');
+        feedback.style.display = 'block';
+
+        const isCorrect = userAns.toLowerCase() === q.targetAnswer.toLowerCase();
+
+        if (isCorrect) {
+            score++;
+            feedback.className = 'feedback-box correct';
+            setTextContent('feedback-box', `⭕ 正解！ (正解: ${q.targetAnswer})`);
+        } else {
+            wrongQuestions.push(q);
+            feedback.className = 'feedback-box incorrect';
+            setTextContent('feedback-box', `❌ 不正解... (あなたの回答: ${userAns} / 正解: ${q.targetAnswer})`);
+        }
+
+        document.getElementById('user-answer-input').disabled = true;
+        document.getElementById('submit-btn').disabled = true;
+        document.getElementById('next-btn').classList.remove('hidden');
+    }
+
+    function showSelfAnswer() {
+        document.getElementById('self-answer-box').classList.remove('hidden');
+    }
+
+    function recordSelfResult(isCorrect) {
+        if (isAnswerChecked) return;
+        isAnswerChecked = true;
+
+        const q = currentQuestions[currentIndex];
+        if (isCorrect) {
+            score++;
+        } else {
+            wrongQuestions.push(q);
+        }
+
+        nextQuestion();
+    }
+
+    function nextQuestion() {
+        currentIndex++;
+        window.currentIndex = currentIndex;
+        if (currentIndex < currentQuestions.length) {
+            showQuestion();
+        } else {
+            showResult();
+        }
+    }
+
+    function showResult() {
+        document.getElementById('test-section').classList.add('hidden');
+        document.getElementById('result-section').classList.remove('hidden');
+
+        const total = currentQuestions.length;
+        const percent = Math.round((score / total) * 100);
+
+        setTextContent('score-text', `${score} / ${total} 問 （${percent}%）`);
+
+        let comment = '';
+        if (percent === 100) comment = '🎉 素晴らしい！満点達成です！ターゲット1900マスターへ着実に前進しています。';
+        else if (percent >= 80) comment = '高得点達成！素晴らしいです。間違えた単語をしっかり復習しましょう。';
+        else if (percent >= 60) comment = 'もう少しで高得点！間違えた単語を復習機能で反復練習しましょう。';
+        else comment = '繰り返し練習すれば必ず身につきます。誤答復習テストで再挑戦しましょう！';
+
+        setTextContent('score-comment', comment);
+        saveHistoryRecord(score, total, percent, isRetryTest);
+
+        const retryBtn = document.getElementById('retry-wrong-btn');
+        if (wrongQuestions.length === 0) {
+            retryBtn.disabled = true;
+            setTextContent('retry-wrong-btn', '✨ 全問正解のため誤答復習はありません');
+            retryBtn.style.opacity = '0.6';
+        } else {
+            retryBtn.disabled = false;
+            setTextContent('retry-wrong-btn', `🔁 誤答単語だけ復習テスト (${wrongQuestions.length}問)`);
+            retryBtn.style.opacity = '1';
+        }
+
+        const reviewList = document.getElementById('review-list');
+        reviewList.innerHTML = '';
+
+        currentQuestions.forEach((q, idx) => {
+            const isWrong = wrongQuestions.some(w => w.id === q.id && w.testType === q.testType);
+            const item = document.createElement('div');
+            item.className = `review-item ${isWrong ? 'is-wrong' : 'is-correct'}`;
+            
+            item.innerHTML = `
+                <div>
+                    <span style="font-size:0.8rem; padding:2px 6px; border-radius:4px; background:#e2e8f0; font-weight:600;">No.${q.id}</span>
+                    <strong style="margin-left: 6px; font-size:1.05rem;">${q.word}</strong> 
+                    <span style="font-size: 0.85rem; color: var(--text-muted);">(${q.pos})</span>
+                    <div style="font-size: 0.9rem; margin-top:4px;">正解: <strong>${q.targetAnswer}</strong> | 意味: ${q.meaning}</div>
+                </div>
+                <div style="display: flex; gap: 8px; align-items: center;">
+                    <button class="btn-sm" onclick="speakText('${q.word}')">🔊 発音</button>
+                    <span style="font-size: 1.4rem;">${isWrong ? '❌' : '⭕'}</span>
+                </div>
+            `;
+            reviewList.appendChild(item);
+        });
+    }
+
+    function retryWrongQuestions() {
+        if (wrongQuestions.length === 0) return;
+        isRetryTest = true;
+        currentQuestions = shuffleArray([...wrongQuestions]);
+        window.currentQuestions = currentQuestions;
+        currentIndex = 0;
+        window.currentIndex = 0;
+        score = 0;
+        wrongQuestions = [];
+
+        document.getElementById('result-section').classList.add('hidden');
+        document.getElementById('test-section').classList.remove('hidden');
+
+        showQuestion();
+    }
+
+    function resetToSetup() {
+        document.getElementById('test-section').classList.add('hidden');
+        document.getElementById('result-section').classList.add('hidden');
+        document.getElementById('setup-section').classList.remove('hidden');
+    }
+
+    // Keyboard Shortcuts
+    document.addEventListener('keydown', function(event) {
+        const testSection = document.getElementById('test-section');
+        if (testSection.classList.contains('hidden')) return;
+
+        const isHintKey = (event.key === 'F2') || 
+                          ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'h') || 
+                          (event.altKey && event.key.toLowerCase() === 'h') ||
+                          (event.ctrlKey && event.code === 'Space');
+
+        if (isHintKey) {
+            event.preventDefault();
+            toggleHint();
+            return;
+        }
+
+        const isAudioKey = (event.key === 'F3') || 
+                           ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's');
+
+        if (isAudioKey) {
+            event.preventDefault();
+            playCurrentQuestionAudio();
+            return;
+        }
+
+        const nextBtn = document.getElementById('next-btn');
+        if (!nextBtn.classList.contains('hidden') && event.key === 'Enter') {
+            event.preventDefault();
+            nextQuestion();
+        }
+    });
+
+    // Initialize
+    window.addEventListener('DOMContentLoaded', () => {
+        updateTotalCount();
+        renderHistorySection();
+    });
+</script>
+
+</body>
+</html>

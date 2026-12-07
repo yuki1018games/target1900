@@ -1,0 +1,6 @@
+{
+  "name": "ターゲット1900 単語テスト自動生成アプリ",
+  "description": "『英単語ターゲット1900（6訂版）』完全対応。出題セクション（Part 1 / Part 2 / Part 3 / 全範囲）を選択し、出題形式・問題数をカスタマイズして即座にテストを作成できます。",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
